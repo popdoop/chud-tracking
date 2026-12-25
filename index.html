@@ -1,28 +1,55 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <style>
-      video {
-        transform: scaleX(-1);
-      }
-    </style>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Live Camera</title>
+    <style>
+      .camera-container {
+        display: flex;
+        gap: 16px;
+      }
+
+      video {
+        width: calc(50% - 8px);
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        background: black;
+        transform: scaleX(-1);
+      }
+    </style>
   </head>
   <body>
-    <video id="webcam" autoplay playsinline width="640" height="480"></video>
+    <div class="camera-container">
+      <video
+        id="webcam-left"
+        autoplay
+        playsinline
+        aria-label="Webcam view 1"
+      ></video>
+      <video
+        id="webcam-right"
+        autoplay
+        playsinline
+        aria-label="Webcam view 2"
+      ></video>
+    </div>
 
     <script>
-      const video = document.getElementById("webcam");
+      const videos = [
+        document.getElementById("webcam-left"),
+        document.getElementById("webcam-right"),
+      ];
 
       async function startCamera() {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user" }, // Use "environment" for rear mobile camera
+            video: { facingMode: "user" },
             audio: false,
           });
-          video.srcObject = stream;
+          videos.forEach((video) => {
+            video.srcObject = stream;
+          });
         } catch (err) {
           console.error("Camera access denied or unavailable:", err);
         }
